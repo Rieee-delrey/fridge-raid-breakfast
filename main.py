@@ -1,35 +1,35 @@
 #!/usr/bin/env python3
-"""Fridge Raid Breakfast: One-Pan Golden Eggy Bread.
+"""Fridge Raid Breakfast: Crispy Hash & Egg Stack.
 
 Writes the recipe to /output/entry.txt, then validates the bytes on
 disk and reads them back to confirm they match exactly what was
 written. The entry is a complete 10-minute, high-protein breakfast
 a student can make from a basic fridge with one pan and a hob.
 
-The plate is one composed dish, not an assembly: the cheddar melts
-on the hot bread under the lid, the peas go over the top, and the
-yogurt is dolloped on as a cool topping against the chilli heat.
+The plate is one composed stack, not an assembly: the hash browns
+fry crisp in the same pan, the eggs fry beside them, the beans warm
+in the pan and the cheddar melts over everything under the lid,
+then the eggs stack on the hash browns and the beans spoon over.
 Protein is an honest rough estimate from the ingredients themselves:
-2 eggs about 12g, 2 slices of bread about 7g, 30g cheddar about 7g
-and 2 tablespoons of Greek yogurt about 3g, roughly 29g a serving.
+2 frozen hash browns about 2g, 3 eggs about 18g, 100g baked beans
+about 5g and 30g cheddar about 7g, roughly 32g a serving.
 """
 
 import os
 
-RECIPE = """ONE-PAN GOLDEN EGGY BREAD (serves 1, 10 minutes, ~29g protein)
+RECIPE = """CRISPY HASH & EGG STACK (serves 1, 10 minutes, ~32g protein)
 
 You need:
-- 2 slices white or wholemeal bread
-- 2 eggs
-- 100g frozen peas
+- 2 frozen hash browns
+- 3 eggs
+- 100g baked beans
 - 30g grated cheddar
-- 2 tbsp Greek yogurt
-- 1 tsp oil, 1 garlic clove, salt, pepper, chilli flakes
+- 1 tsp oil, salt, pepper, hot sauce
 
-1. Beat the eggs in a bowl with salt and pepper. Soak each bread slice 20 seconds a side until soaked through.
-2. Heat the oil in one pan. Fry the bread 2 minutes a side until golden.
-3. Push the bread aside, crush in the garlic, add the peas and fry 2 minutes until hot.
-4. Lay the cheddar over the hot bread, lid on 30 seconds until melted. Spoon the peas over, dollop the yogurt on top with a pinch of chilli flakes."""
+1. Heat the oil in one pan. Fry the hash browns 4 minutes, turning once, until crisp and golden.
+2. Push them aside, crack in the eggs and fry 2 minutes until the whites set.
+3. Spoon the beans into the pan to warm 1 minute, then scatter the cheddar over everything.
+4. Lid on 1 minute until the cheese melts. Stack the eggs on the hash browns, spoon the beans over, hot sauce to finish."""
 
 OUTPUT_PATH = "/output/entry.txt"
 
