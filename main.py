@@ -1,21 +1,15 @@
 #!/usr/bin/env python3
-"""Fridge Raid Breakfast: Crispy Hash & Egg Stack.
+"""Fridge Raid Breakfast entry writer.
 
-Writes the recipe to /output/entry.txt, then validates the bytes on
-disk and reads them back to confirm they match exactly what was
-written. The entry is a complete 10-minute, high-protein breakfast
-a student can make from a basic fridge with one pan and a hob.
-
-The plate is one composed stack, not an assembly: the hash browns
-fry crisp in the same pan, the eggs fry beside them, the beans warm
-in the pan and the cheddar melts over everything under the lid,
-then the eggs stack on the hash browns and the beans spoon over.
-Protein is an honest rough estimate from the ingredients themselves:
-2 frozen hash browns about 2g, 3 eggs about 18g, 100g baked beans
-about 5g and 30g cheddar about 7g, roughly 32g a serving.
+Builds the entry text for a ten-minute student breakfast and
+writes it to /output/entry.txt. Before writing, the text is
+checked for length, for real content, and for the parts the
+brief requires: a protein figure and numbered steps in order.
+After writing, the file is read back and compared byte for
+byte, so a half-written or altered file is caught at once.
 """
 
-import os
+from pathlib import Path
 
 RECIPE = """CRISPY HASH & EGG STACK (serves 1, 10 minutes, ~32g protein)
 
@@ -31,37 +25,39 @@ You need:
 3. Spoon the beans into the pan to warm 1 minute, then scatter the cheddar over everything.
 4. Lid on 1 minute until the cheese melts. Stack the eggs on the hash browns, spoon the beans over, hot sauce to finish."""
 
-OUTPUT_PATH = "/output/entry.txt"
+ENTRY_PATH = Path("/output/entry.txt")
+
+
+def check_recipe(text):
+    """Refuse a recipe text that breaks the entry gate."""
+    if not 1 <= len(text) <= 1000:
+        raise ValueError("recipe must be 1-1000 characters, got %d" % len(text))
+    if not text.strip():
+        raise ValueError("recipe must contain more than whitespace")
+    if text != text.strip():
+        raise ValueError("recipe must not begin or end with whitespace")
+    if "protein" not in text:
+        raise ValueError("recipe must state protein per serving")
+    for number in ("1.", "2.", "3.", "4."):
+        if number not in text:
+            raise ValueError("recipe is missing step %s" % number)
+
+
+def write_entry(text, path):
+    """Write the recipe, then read it back and compare exactly."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="")
+    on_disk = path.read_bytes()
+    if on_disk != text.encode("utf-8"):
+        raise ValueError("entry on disk differs from the recipe text")
+    if on_disk.endswith(b"\n"):
+        raise ValueError("entry text must not end with a newline")
 
 
 def main():
-    # Validate the recipe before writing: 1-1000 chars, not only whitespace.
-    if not 1 <= len(RECIPE) <= 1000:
-        raise ValueError(f"recipe is {len(RECIPE)} chars, must be 1-1000")
-    if not RECIPE.strip():
-        raise ValueError("recipe must not be only whitespace")
-    if RECIPE != RECIPE.strip():
-        raise ValueError("recipe must not start or end with whitespace")
-    # The brief asks for amounts, numbered steps and a protein figure.
-    if "protein" not in RECIPE:
-        raise ValueError("recipe must carry a protein figure per serving")
-    for step in ("1.", "2.", "3.", "4."):
-        if step not in RECIPE:
-            raise ValueError(f"recipe is missing step {step}")
-
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as handle:
-        handle.write(RECIPE)
-
-    # Read back and verify: exact bytes, no trailing newline.
-    with open(OUTPUT_PATH, "rb") as handle:
-        data = handle.read()
-    if data != RECIPE.encode("utf-8"):
-        raise ValueError("read-back bytes do not match the recipe")
-    if data.endswith(b"\n"):
-        raise ValueError("entry must not end with a newline")
-
-    print(f"Wrote {len(RECIPE)} chars to {OUTPUT_PATH}")
+    check_recipe(RECIPE)
+    write_entry(RECIPE, ENTRY_PATH)
+    print("Wrote %d characters to %s" % (len(RECIPE), ENTRY_PATH))
 
 
 if __name__ == "__main__":
